@@ -1,0 +1,25 @@
+{
+  "name": "roberto",
+  "version": "1.0.0",
+  "description": "Connect Grok Bot and Cursor agents to your Roberto with a Roberto integration credential instead of OAuth.",
+  "author": {
+    "name": "RobertoAgent Inc."
+  },
+  "homepage": "https://robertoagent.com",
+  "license": "Apache-2.0",
+  "keywords": ["roberto", "grok-bot", "tasks", "approvals", "questions", "routines", "webhooks", "productivity"],
+  "logo": "assets/logo.svg",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "ROBERTO_HUB_TOKEN": {
+        "type": "string",
+        "title": "Roberto integration credential",
+        "description": "From Roberto: Account, Integrations, Connect Grok Bot. Paste only the credential (it starts with rbh_), without the word Bearer.",
+        "minLength": 20,
+        "maxLength": 300
+      }
+    },
+    "required": ["ROBERTO_HUB_TOKEN"]
+  }
+}

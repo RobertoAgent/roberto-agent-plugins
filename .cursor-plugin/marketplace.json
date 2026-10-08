@@ -1,0 +1,17 @@
+{
+  "name": "robertoagent",
+  "owner": {
+    "name": "RobertoAgent Inc."
+  },
+  "metadata": {
+    "description": "Official Roberto plugins. Only the Cursor and Grok Bot plugin is listed here; the ChatGPT and Meta Muse packages are published in their own directories."
+  },
+  "plugins": [
+    {
+      "name": "roberto",
+      "source": "cursor-grok-bot/plugin",
+      "description": "Report work to Roberto, ask the user questions and approvals there, answer the messages they send from a Roberto room, and wake a Grok Bot routine when they answer or write.",
+      "category": "Productivity"
+    }
+  ]
+}

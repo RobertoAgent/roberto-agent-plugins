@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "roberto": {
+      "url": "https://api.robertoagent.com/mcp"
+    }
+  }
+}

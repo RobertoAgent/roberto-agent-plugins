@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Roberto</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C1530"/>
+      <stop offset="1" stop-color="#0D0A15"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B9A2FF"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+  <rect x="244" y="98" width="24" height="64" rx="12" fill="#3A2C5E"/>
+  <circle cx="256" cy="92" r="24" fill="url(#glow)"/>
+  <rect x="92" y="152" width="328" height="268" rx="84" fill="#251C3B" stroke="#3A2C5E" stroke-width="8"/>
+  <rect x="164" y="214" width="66" height="66" rx="18" fill="url(#glow)"/>
+  <rect x="282" y="214" width="66" height="66" rx="18" fill="url(#glow)"/>
+  <path fill="url(#glow)" transform="translate(256 0) scale(0.9 1) translate(-256 0)" d="M256 322
+    C 278 302, 316 298, 342 310
+    C 360 318, 370 332, 386 330
+    C 396 329, 402 320, 400 310
+    C 414 324, 408 350, 386 358
+    C 354 370, 316 364, 292 354
+    C 276 348, 264 348, 256 354
+    C 248 348, 236 348, 220 354
+    C 196 364, 158 370, 126 358
+    C 104 350, 98 324, 112 310
+    C 110 320, 116 329, 126 330
+    C 142 332, 152 318, 170 310
+    C 196 298, 234 302, 256 322 Z"/>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "roberto": {
+      "url": "https://api.robertoagent.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ROBERTO_HUB_TOKEN}"
+      }
+    }
+  }
+}

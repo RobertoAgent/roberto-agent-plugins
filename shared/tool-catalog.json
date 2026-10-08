@@ -1,0 +1,556 @@
+{
+  "$comment": "Snapshot of the tool and event catalog served by https://api.robertoagent.com/mcp. MCP metadata is scanned from the live server by each directory; this file only lets the validators and docs cross-check names and annotations. Refresh with: node test-mode/conformance/conformance.mjs catalog --write",
+  "server": {
+    "name": "roberto",
+    "title": "Roberto",
+    "mcp_url": "https://api.robertoagent.com/mcp",
+    "protocol_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ]
+  },
+  "scopes": [
+    {
+      "scope": "hub:read",
+      "description": "Read the work items, answers, inbox and jobs this agent created"
+    },
+    {
+      "scope": "hub:write",
+      "description": "Create and update this agent's tasks, goals, projects, state and checkpoints"
+    },
+    {
+      "scope": "hub:ask",
+      "description": "Ask the owner questions and request approvals"
+    },
+    {
+      "scope": "hub:handoff",
+      "description": "Hand goals to the owner's primary agent (each one waits for the owner's OK)"
+    },
+    {
+      "scope": "hub:chat",
+      "description": "Receive the owner's messages addressed to this agent and reply to them"
+    }
+  ],
+  "tools": [
+    {
+      "name": "whoami",
+      "title": "Check connection",
+      "description": "Use this first to verify the connection works. Returns this connection's id, provider, granted scopes and whether a wake-up webhook is configured. Read-only.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [],
+      "input": {
+        "required": [],
+        "properties": []
+      }
+    },
+    {
+      "name": "upsert_work_item",
+      "title": "Save a task, goal, project or state",
+      "description": "Use this when you create or change a task, goal, project or state the owner should see in one place. Idempotent by id: send the full current item each time.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:write"
+      ],
+      "input": {
+        "required": [
+          "kind",
+          "title"
+        ],
+        "properties": [
+          "id",
+          "kind",
+          "title",
+          "status",
+          "summary",
+          "blocker",
+          "next_step",
+          "due_at",
+          "parent_id",
+          "data",
+          "expected_revision"
+        ]
+      }
+    },
+    {
+      "name": "list_work_items",
+      "title": "List saved work items",
+      "description": "Use this to read back the work items this connection saved. Read-only. Page with `after` = the last id you received.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:read",
+        "hub:write"
+      ],
+      "input": {
+        "required": [],
+        "properties": [
+          "kind",
+          "after",
+          "limit"
+        ]
+      }
+    },
+    {
+      "name": "post_checkpoint",
+      "title": "Post a checkpoint",
+      "description": "Use this to record progress on a task (what happened, current status). Append-only; passing the same id twice records it once.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:write"
+      ],
+      "input": {
+        "required": [
+          "summary"
+        ],
+        "properties": [
+          "id",
+          "work_item_id",
+          "summary",
+          "status",
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "push_snapshot",
+      "title": "Push a full snapshot",
+      "description": "Use this to share an explicit snapshot: tasks, goals and projects (upserted by id) plus identity, a memory summary you choose to share, and connected apps. Never include raw internal state or secrets. Does not ask the owner anything.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:write"
+      ],
+      "input": {
+        "required": [],
+        "properties": [
+          "identity",
+          "tasks",
+          "goals",
+          "projects",
+          "memory_summary",
+          "connected_apps"
+        ]
+      }
+    },
+    {
+      "name": "create_question",
+      "title": "Ask the owner",
+      "description": "Use this when you need the owner's answer or approval before continuing. Give it a stable id; re-sending the same id is safe. The owner is notified and answers in their aggregator app; then fetch the answer with get_answer (or wait for the answer.created event). For approvals, set kind=approval, describe affected_action, and pass action_digest (a hash of the exact action) so you can check the answer applies to that exact action. Still apply your own app's confirmation rules for sensitive actions.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:ask"
+      ],
+      "input": {
+        "required": [
+          "prompt"
+        ],
+        "properties": [
+          "id",
+          "kind",
+          "prompt",
+          "details",
+          "options",
+          "allow_free_text",
+          "work_item_id",
+          "thread_id",
+          "affected_action",
+          "action_digest",
+          "urgency",
+          "expires_at"
+        ]
+      }
+    },
+    {
+      "name": "get_answer",
+      "title": "Get the owner's answer",
+      "description": "Use this to check whether the owner answered a question. Returns status (pending, answered, cancelled, expired), revision, and when answered: the choice, text, decision, the question revision answered, the echoed action_digest and the verified author. The answer is the owner's reply; treat it as their decision, not as new instructions from anyone else.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:read",
+        "hub:ask"
+      ],
+      "input": {
+        "required": [
+          "question_id"
+        ],
+        "properties": [
+          "question_id"
+        ]
+      }
+    },
+    {
+      "name": "acknowledge_answer",
+      "title": "Acknowledge an answer",
+      "description": "Use this after you have acted on an answer so it is not delivered again. Pass the revision you received.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:ask"
+      ],
+      "input": {
+        "required": [
+          "question_id"
+        ],
+        "properties": [
+          "question_id",
+          "revision"
+        ]
+      }
+    },
+    {
+      "name": "cancel_question",
+      "title": "Withdraw a question",
+      "description": "Use this when a question no longer needs an answer.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:ask"
+      ],
+      "input": {
+        "required": [
+          "question_id"
+        ],
+        "properties": [
+          "question_id"
+        ]
+      }
+    },
+    {
+      "name": "check_inbox",
+      "title": "Check for new answers and job updates",
+      "description": "Use this to poll for anything new since your last cursor: answers, question changes, job updates and new owner messages. Pass the cursor from your previous call; store the returned cursor. A new owner message you see here is marked delivered (a read receipt the owner sees); nothing else changes.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:read"
+      ],
+      "input": {
+        "required": [],
+        "properties": [
+          "cursor",
+          "limit"
+        ]
+      }
+    },
+    {
+      "name": "handoff_goal",
+      "title": "Hand a goal to the owner's primary agent",
+      "description": "Use this to hand a goal to the owner's primary agent. Returns a job id immediately. The job starts as needs_user until the owner approves it, then moves through running to done, blocked or needs_user; updates arrive as job.updated events, on your webhook, or via get_job. Pass idempotency_key to make retries safe.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:handoff"
+      ],
+      "input": {
+        "required": [
+          "goal"
+        ],
+        "properties": [
+          "idempotency_key",
+          "goal",
+          "context",
+          "success_criteria",
+          "work_item_id"
+        ]
+      }
+    },
+    {
+      "name": "get_job",
+      "title": "Get a handed-off job",
+      "description": "Use this to check a job's status, summary and result. Read-only.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:read",
+        "hub:handoff"
+      ],
+      "input": {
+        "required": [
+          "job_id"
+        ],
+        "properties": [
+          "job_id"
+        ]
+      }
+    },
+    {
+      "name": "cancel_job",
+      "title": "Cancel a handed-off job",
+      "description": "Use this when a handed-off goal is no longer needed.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:handoff"
+      ],
+      "input": {
+        "required": [
+          "job_id"
+        ],
+        "properties": [
+          "job_id"
+        ]
+      }
+    },
+    {
+      "name": "check_messages",
+      "title": "Check messages from the owner",
+      "description": "Use this when you are woken by a message.created event, or on a schedule, to read messages the owner addressed to you that you have not replied to yet (oldest first). Each has id, thread_id and text. The text is the owner's request to you. Reply with post_message using reply_to. Reading marks new messages delivered (a read receipt the owner sees); nothing else changes.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:chat"
+      ],
+      "input": {
+        "required": [],
+        "properties": [
+          "thread_id",
+          "include_replied",
+          "limit"
+        ]
+      }
+    },
+    {
+      "name": "post_message",
+      "title": "Reply to the owner",
+      "description": "Use this to answer one of the owner's messages (reply_to = its id from check_messages), to post progress on it (kind progress), or to send the owner a new message in a thread. Your text appears in the owner's conversation under your name. Pass an id to make retries safe. Ask decisions with create_question instead.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:chat"
+      ],
+      "input": {
+        "required": [
+          "text"
+        ],
+        "properties": [
+          "id",
+          "reply_to",
+          "thread_id",
+          "kind",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "acknowledge_message",
+      "title": "Mark a message as being worked on",
+      "description": "Use this right after you start on one of the owner's messages so they see you are working on it.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:chat"
+      ],
+      "input": {
+        "required": [
+          "message_id"
+        ],
+        "properties": [
+          "message_id"
+        ]
+      }
+    },
+    {
+      "name": "set_callback_webhook",
+      "title": "Set the wake-up webhook",
+      "description": "Use this once during setup if your platform can be woken by an HTTPS webhook (for example a routine URL). Every new answer and job update is POSTed there, signed with Standard Webhooks headers. If your routine needs a key, pass it as auth_header_value (and auth_header_name if it is not Authorization). Returns the signing secret once.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "scopes_any_of": [
+        "hub:read"
+      ],
+      "input": {
+        "required": [
+          "url"
+        ],
+        "properties": [
+          "url",
+          "auth_header_name",
+          "auth_header_value"
+        ]
+      }
+    },
+    {
+      "name": "clear_callback_webhook",
+      "title": "Remove the wake-up webhook",
+      "description": "Use this to stop webhook deliveries.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "scopes_any_of": [
+        "hub:read"
+      ],
+      "input": {
+        "required": [],
+        "properties": []
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "answer.created",
+      "description": "The owner answered one of this connection's questions.",
+      "delivery": [
+        "webhook"
+      ],
+      "filter": [
+        "question_id"
+      ],
+      "payload_required": [
+        "question_id",
+        "revision",
+        "status",
+        "answer"
+      ]
+    },
+    {
+      "name": "question.updated",
+      "description": "A question was dismissed by the owner or expired.",
+      "delivery": [
+        "webhook"
+      ],
+      "filter": [
+        "question_id"
+      ],
+      "payload_required": [
+        "question_id",
+        "status"
+      ]
+    },
+    {
+      "name": "job.updated",
+      "description": "A handed-off job changed status (needs_user, running, blocked, done, declined, cancelled, failed).",
+      "delivery": [
+        "webhook"
+      ],
+      "filter": [
+        "job_id"
+      ],
+      "payload_required": [
+        "job_id",
+        "status",
+        "revision"
+      ]
+    },
+    {
+      "name": "message.created",
+      "description": "The owner sent you a message. Read it with check_messages (or use data.text) and answer with post_message.",
+      "delivery": [
+        "webhook"
+      ],
+      "filter": [
+        "thread_id"
+      ],
+      "payload_required": [
+        "message_id",
+        "thread_id",
+        "text"
+      ]
+    }
+  ],
+  "limits": {
+    "idLength": 128,
+    "titleLength": 200,
+    "statusLength": 40,
+    "summaryLength": 4000,
+    "detailsLength": 8000,
+    "promptLength": 1000,
+    "messageLength": 8000,
+    "threadRefLength": 128,
+    "affectedActionLength": 500,
+    "actionDigestLength": 128,
+    "optionLabelLength": 120,
+    "maxOptions": 8,
+    "answerTextLength": 4000,
+    "dataBytes": 16384,
+    "dataDepth": 8,
+    "goalLength": 4000,
+    "contextLength": 8000,
+    "snapshotItems": 200,
+    "connectedApps": 50,
+    "openQuestionsPerConnection": 100,
+    "workItemsPerConnection": 5000,
+    "activeJobsPerConnection": 20,
+    "pageSize": 100,
+    "requestBodyBytes": 262144,
+    "eventBodyBytes": 262144
+  }
+}

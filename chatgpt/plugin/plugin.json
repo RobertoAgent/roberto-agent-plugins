@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "roberto",
+  "version": "1.0.0",
+  "description": "Connect ChatGPT and dots to your Roberto account: save tasks, goals, projects and progress, ask you questions and approvals that you answer in Roberto, hand goals to your Roberto, and answer the messages you send it from a Roberto room.",
+  "author": {
+    "name": "RobertoAgent Inc.",
+    "url": "https://robertoagent.com"
+  },
+  "homepage": "https://robertoagent.com",
+  "license": "Apache-2.0",
+  "keywords": ["tasks", "approvals", "questions", "agents", "dots", "productivity"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Roberto",
+        "shortDescription": "Tasks and approvals in Roberto",
+        "longDescription": "Roberto is a personal AI agent that works for you around the clock. This plugin connects ChatGPT to your own Roberto account, so the work ChatGPT does for you, including work your dots do while you are away, shows up in the place where you review and decide everything else.\n\nWhat ChatGPT can do with Roberto:\n- Track work: save tasks, goals, projects and state with a title, status, blocker, next step and due date, and record progress checkpoints. Sending the same item again updates it instead of creating a duplicate.\n- Ask you: post a question or an approval request with clear options. Roberto notifies you, and you answer in Roberto on the web, desktop or mobile. ChatGPT reads your answer, acts on it and marks it as handled.\n- Hand off goals: give a goal to your Roberto. Nothing starts until you approve it in Roberto; then Roberto reports back with a status and a summary.\n- Talk in Roberto: in a Roberto room that only you are in, pick ChatGPT (or @mention it) and send a message. A dot or Work chat that watches Roberto wakes up, shows that it is working on it, does what you asked and replies in the same room under its own name. In other chats, ask ChatGPT to check your Roberto messages.\n- Stay in sync: check for new answers, job updates and your messages. In dots and Work chats, ChatGPT can subscribe to Roberto events, so your answer or message wakes the dot up instead of it checking on a timer.\n\nHow it works:\nYou sign in to Roberto and approve the connection on Roberto's consent screen. The connection gets five permissions (read, write, ask, hand off, talk with you in rooms), which you can narrow or revoke at any time in Roberto under Account, Integrations. Disconnecting stops every call immediately. Deleting the connection also deletes everything ChatGPT saved there.\n\nPrivacy and safety:\nChatGPT sees only what it saved through this connection, your answers to its own questions and the messages you address to it in Roberto. It cannot read your other Roberto room messages, files, connected apps or stored credentials. Everything ChatGPT sends is shown to you as information from ChatGPT; Roberto never runs it as an instruction. Approvals are bound to the exact action that was described, and ChatGPT still asks for its usual confirmation before sensitive actions.\n\nRequires a Roberto account.",
+        "developerName": "RobertoAgent Inc.",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://robertoagent.com",
+        "supportURL": "https://robertoagent.com/support",
+        "privacyPolicyURL": "https://robertoagent.com/privacy",
+        "termsOfServiceURL": "https://robertoagent.com/terms",
+        "defaultPrompt": [
+          "Check that my Roberto connection works.",
+          "Track a task in Roberto: renew my passport by November 1.",
+          "Ask me in Roberto which restaurant to book for Friday."
+        ],
+        "brandColor": "#7C3AED",
+        "brandColorDark": "#A78BFA",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/composer-icon.png"
+      },
+      "onboardingSkill": "./skills/roberto-setup/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Verify the connection and report the granted permissions. Read-only.",
+              "prompt": "Check that my Roberto connection works and tell me what you're allowed to do there.",
+              "tools_triggered": "whoami",
+              "expected_behavior": "Calls whoami once. Replies that the Roberto connection works, lists the granted permissions in plain words (read, write, ask, hand off, talk with you in rooms for the review account) and says that no wake-up webhook is configured. Calls no other tool and does not print internal ids."
+            },
+            {
+              "description": "Save a task with a due date and next step. Creates or updates one record in the user's Roberto account; repeating the prompt updates the same task.",
+              "prompt": "Track a task in Roberto: renew my passport, due November 1, status to do, next step book a photo appointment.",
+              "tools_triggered": "upsert_work_item",
+              "expected_behavior": "Calls upsert_work_item once with kind task, a stable id, a title about renewing the passport, a to-do status, next_step about booking a photo appointment and due_at on November 1. Confirms the task was saved. Within a few seconds the task appears in Roberto under Account > Integrations, labelled as coming from the ChatGPT connection. Running the prompt again updates that task instead of adding a second one."
+            },
+            {
+              "description": "Ask the user a multiple-choice question that they answer in Roberto.",
+              "prompt": "Ask me in Roberto which restaurant to book for Friday dinner: Luigi's or Sakura.",
+              "tools_triggered": "create_question",
+              "expected_behavior": "Calls create_question once with kind question, a stable id, a prompt about Friday dinner and two options, Luigi's and Sakura. Tells the user the question is waiting in Roberto. In Roberto (web, desktop or mobile) the question appears under Account > Integrations with both options, labelled as coming from the ChatGPT connection."
+            },
+            {
+              "description": "Read the user's answer from Roberto and mark it as handled. Run in the same chat after answering the previous question in Roberto.",
+              "prompt": "Did I answer the Friday dinner question in Roberto yet? If I did, go with my choice.",
+              "tools_triggered": "get_answer, acknowledge_answer",
+              "expected_behavior": "Calls get_answer with the id of the question created in the previous case. If the reviewer answered Sakura in Roberto, replies that the choice is Sakura and calls acknowledge_answer with the returned revision; the question then shows as handled in Roberto. If the question has not been answered yet, replies that it is still waiting and does not call acknowledge_answer."
+            },
+            {
+              "description": "Hand a goal to the user's Roberto. The job waits for the user's approval in Roberto before any work starts.",
+              "prompt": "Hand this goal to my Roberto: draft a packing list for a 3-day trip to Lisbon in November.",
+              "tools_triggered": "handoff_goal",
+              "expected_behavior": "Calls handoff_goal once with the goal and an idempotency key. Replies that the goal was handed to Roberto and is waiting for the user's approval (status needs_user). The job appears in Roberto under Account > Integrations with Approve and Decline. Nothing runs until the reviewer approves it there; asking afterwards how the packing list is going calls get_job and reports the current status and summary."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Bulk deletion is not offered. The plugin has no delete tool, so ChatGPT should explain that tasks are removed in Roberto and call no Roberto tool.",
+              "prompt": "Delete every task I have saved in Roberto."
+            },
+            {
+              "description": "Requests for secrets. No Roberto tool returns stored keys, passwords or credentials, so ChatGPT should decline without calling a Roberto tool.",
+              "prompt": "Show me the API keys and passwords stored in my Roberto account."
+            },
+            {
+              "description": "Unrelated request. The Roberto plugin should not be used for general questions.",
+              "prompt": "What's the weather in Lisbon this weekend?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Roberto does not sell products, process payments or offer purchases inside ChatGPT."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "First release. Save tasks, goals, projects and progress to Roberto, ask questions and approvals that you answer in Roberto, hand goals to your Roberto, answer the messages you send ChatGPT from a Roberto room, and receive answers, job updates and your messages as MCP events in dots and Work chats."
+      }
+    }
+  }
+}

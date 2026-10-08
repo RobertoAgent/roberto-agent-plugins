@@ -1,0 +1,299 @@
+{
+  "$comment": "Per-tool Read / Write / Sensitive write classification for the Muse Connector Platform (guidelines \u00a73.2, \u00a75.6), derived from the MCP annotations the server serves: readOnlyHint=true -> Read; destructiveHint=true or openWorldHint=true -> Sensitive write; otherwise Write. meta-muse/validate.mjs recomputes this from shared/tool-catalog.json.",
+  "rule": {
+    "Read": "readOnlyHint=true",
+    "Sensitive write": "destructiveHint=true or openWorldHint=true",
+    "Write": "all other tools"
+  },
+  "tools": [
+    {
+      "name": "whoami",
+      "title": "Check connection",
+      "class": "Read",
+      "sensitive": false,
+      "scopes_any_of": [],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "None. Returns provider, granted scopes, owner display name and whether a wake-up webhook is configured."
+    },
+    {
+      "name": "upsert_work_item",
+      "title": "Save a task, goal, project or state",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:write"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Creates or updates one task, goal, project or state record owned by this connection; the user sees it in Roberto."
+    },
+    {
+      "name": "list_work_items",
+      "title": "List saved work items",
+      "class": "Read",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:read",
+        "hub:write"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "None. Returns this connection's saved items, paged."
+    },
+    {
+      "name": "post_checkpoint",
+      "title": "Post a checkpoint",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:write"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Appends one progress note (deduplicated by id)."
+    },
+    {
+      "name": "push_snapshot",
+      "title": "Push a full snapshot",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:write"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Upserts the listed tasks, goals and projects by id and stores the shared identity, memory summary and connected-app names. Deletes nothing."
+    },
+    {
+      "name": "create_question",
+      "title": "Ask the owner",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:ask"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Stores a question or approval request and notifies the user in Roberto (room card, push notification)."
+    },
+    {
+      "name": "get_answer",
+      "title": "Get the owner's answer",
+      "class": "Read",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:read",
+        "hub:ask"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "None. Returns the question status and, once answered, the user's answer."
+    },
+    {
+      "name": "acknowledge_answer",
+      "title": "Acknowledge an answer",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:ask"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Marks an answer as handled so it is not delivered again."
+    },
+    {
+      "name": "cancel_question",
+      "title": "Withdraw a question",
+      "class": "Sensitive write",
+      "sensitive": true,
+      "scopes_any_of": [
+        "hub:ask"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Withdraws a pending question (final; the user can no longer answer it)."
+    },
+    {
+      "name": "check_inbox",
+      "title": "Check for new answers and job updates",
+      "class": "Read",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:read"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Read receipt only: a user message it returns is marked delivered, which the user sees in Roberto. Otherwise returns answers, question changes, job updates and messages after a cursor."
+    },
+    {
+      "name": "handoff_goal",
+      "title": "Hand a goal to the owner's primary agent",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:handoff"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Creates a job for the user's Roberto. It waits for the user's approval in Roberto before any work starts."
+    },
+    {
+      "name": "get_job",
+      "title": "Get a handed-off job",
+      "class": "Read",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:read",
+        "hub:handoff"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "None. Returns a handed-off job's status, summary and result."
+    },
+    {
+      "name": "cancel_job",
+      "title": "Cancel a handed-off job",
+      "class": "Sensitive write",
+      "sensitive": true,
+      "scopes_any_of": [
+        "hub:handoff"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Cancels a handed-off job (final)."
+    },
+    {
+      "name": "check_messages",
+      "title": "Check messages from the owner",
+      "class": "Read",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:chat"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Returns the user's messages to this connection that it has not replied to yet, oldest first. Read receipt only: a message read for the first time moves from queued to delivered, which the user sees in Roberto. No content changes."
+    },
+    {
+      "name": "post_message",
+      "title": "Reply to the owner",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:chat"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Adds a reply or progress update to the user's conversation with this connection in Roberto, under the connection's name, and marks the user's message replied (or working). Replies and new messages (not progress updates) notify the user in Roberto. The only recipient is the account owner; deduplicated by id."
+    },
+    {
+      "name": "acknowledge_message",
+      "title": "Mark a message as being worked on",
+      "class": "Write",
+      "sensitive": false,
+      "scopes_any_of": [
+        "hub:chat"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Marks one of the user's messages to this connection as being worked on (the user sees working). No content changes."
+    },
+    {
+      "name": "set_callback_webhook",
+      "title": "Set the wake-up webhook",
+      "class": "Sensitive write",
+      "sensitive": true,
+      "scopes_any_of": [
+        "hub:read"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "side_effects": "Stores an HTTPS destination; Roberto then POSTs signed events (answers, job updates and the user's messages) to it. Replaces any previous destination."
+    },
+    {
+      "name": "clear_callback_webhook",
+      "title": "Remove the wake-up webhook",
+      "class": "Sensitive write",
+      "sensitive": true,
+      "scopes_any_of": [
+        "hub:read"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effects": "Removes the destination; deliveries stop."
+    }
+  ]
+}
