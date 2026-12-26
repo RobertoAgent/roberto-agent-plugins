@@ -1,6 +1,7 @@
 # Roberto plugins
 
-Plugin packages that connect other AI agents to [Roberto](https://robertoagent.com), a personal AI agent. With
+Plugin packages that connect other AI agents to [Roberto](https://robertoagent.com), your personal Super Intelligence (SI)
+agent. With
 one of these plugins installed, an agent can report its work to Roberto, ask the person questions and approvals that
 they answer in Roberto (web, desktop or mobile), hand goals to their Roberto, and answer the messages the person
 sends it from a Roberto room.
