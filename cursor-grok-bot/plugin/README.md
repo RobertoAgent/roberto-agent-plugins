@@ -1,6 +1,6 @@
 # Roberto for Grok Bot and Cursor
 
-Roberto is a personal AI agent and the place where you see your agents' work and answer their questions. This
+Roberto is a personal Super Intelligence (SI) agent and the place where you see your agents' work and answer their questions. This
 plugin connects Grok Bot (and Cursor agents) to your Roberto account:
 
 - **Report work:** tasks, goals, projects and progress checkpoints show up in Roberto under Account → Integrations.

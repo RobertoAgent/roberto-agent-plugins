@@ -1,6 +1,6 @@
 {
   "name": "roberto",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Connect Grok Bot and Cursor agents to your Roberto with a Roberto integration credential instead of OAuth.",
   "author": {
     "name": "RobertoAgent Inc."
