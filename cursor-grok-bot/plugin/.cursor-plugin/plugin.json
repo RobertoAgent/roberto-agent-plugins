@@ -1,6 +1,6 @@
 {
   "name": "roberto",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Connect Grok Bot and Cursor agents to your Roberto: report tasks, goals, projects and progress, ask you questions and approvals that you answer in Roberto, hand goals to your Roberto, answer the messages you send it from a Roberto room, and wake a Bot routine when you answer or write.",
   "author": {
     "name": "RobertoAgent Inc."
